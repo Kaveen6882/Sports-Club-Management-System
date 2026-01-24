@@ -1,7 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// node structure
+#include <windows.h>
+
+// ---------- COLOR FUNCTION ----------
+void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+// ---------- STRUCTURES ----------
 struct Member {
     int id;
     char name[50];
@@ -15,18 +22,16 @@ struct Node {
     struct Node *next;
 };
 
-//Function Prototypes
-
+// ---------- FUNCTION PROTOTYPES ----------
 struct Node* newNode(int id, char name[], int age, char sport[], float fee);
 void insertFront(struct Node **head);
 void insertRear(struct Node **head);
 void display(struct Node *head);
 void search(struct Node *head);
 void deleteMember(struct Node **head);
-void updateFee(struct Node *head);   // Special Function
+void updateFee(struct Node *head);
 
-//Create New Node
-
+// ---------- CREATE NODE ----------
 struct Node* newNode(int id, char name[], int age, char sport[], float fee) {
     struct Node *temp = (struct Node*)malloc(sizeof(struct Node));
     temp->data.id = id;
@@ -38,26 +43,27 @@ struct Node* newNode(int id, char name[], int age, char sport[], float fee) {
     return temp;
 }
 
-//Insert at Front
-
+// ---------- INSERT FRONT ----------
 void insertFront(struct Node **head) {
     int id, age;
     char name[50], sport[50];
     float fee;
 
+    setColor(11);
+    printf("\n--- Insert Member at Beginning ---\n");
+    setColor(7);
+
     printf("Enter ID: ");
     scanf("%d", &id);
-
-    getchar(); // clear leftover newline
+    getchar();
 
     printf("Enter Name: ");
     fgets(name, sizeof(name), stdin);
-    name[strcspn(name, "\n")] = '\0'; // remove newline
+    name[strcspn(name, "\n")] = '\0';
 
     printf("Enter Age: ");
     scanf("%d", &age);
-
-    getchar(); // clear newline
+    getchar();
 
     printf("Enter Sport: ");
     fgets(sport, sizeof(sport), stdin);
@@ -69,27 +75,33 @@ void insertFront(struct Node **head) {
     struct Node *temp = newNode(id, name, age, sport, fee);
     temp->next = *head;
     *head = temp;
+
+    setColor(10);
+    printf(" Member added successfully!\n");
+    setColor(7);
 }
 
-
-//Insert at Rear
-
+// ---------- INSERT REAR ----------
 void insertRear(struct Node **head) {
     int id, age;
     char name[50], sport[50];
     float fee;
 
+    setColor(11);
+    printf("\n--- Insert Member at End ---\n");
+    setColor(7);
+
     printf("Enter ID: ");
     scanf("%d", &id);
-    getchar(); // clear newline from buffer
+    getchar();
 
     printf("Enter Name: ");
     fgets(name, sizeof(name), stdin);
-    name[strcspn(name, "\n")] = '\0'; // remove newline
+    name[strcspn(name, "\n")] = '\0';
 
     printf("Enter Age: ");
     scanf("%d", &age);
-    getchar(); // clear newline
+    getchar();
 
     printf("Enter Sport: ");
     fgets(sport, sizeof(sport), stdin);
@@ -99,42 +111,54 @@ void insertRear(struct Node **head) {
     scanf("%f", &fee);
 
     struct Node *temp = newNode(id, name, age, sport, fee);
-    temp->next = NULL;
 
     if (*head == NULL) {
         *head = temp;
-        return;
+    } else {
+        struct Node *cur = *head;
+        while (cur->next != NULL)
+            cur = cur->next;
+        cur->next = temp;
     }
 
-    struct Node *cur = *head;
-    while (cur->next != NULL) {
-        cur = cur->next;
-    }
-
-    cur->next = temp;
+    setColor(10);
+    printf(" Member added successfully!\n");
+    setColor(7);
 }
 
-//Display Members
-
+// ---------- DISPLAY ----------
 void display(struct Node *head) {
     if (head == NULL) {
-        printf("No members available.\n");
+        setColor(12);
+        printf("âœ˜ No members available.\n");
+        setColor(7);
         return;
     }
+
+    setColor(14);
+    printf("\n-----------------------------------------------------------------------------\n");
+    printf("| %-4s | %-18s | %-3s | %-18s | %-10s |\n",
+           "ID", "Name", "Age", "Sport", "Fee (Rs.)");
+    printf("-----------------------------------------------------------------------------\n");
+    setColor(7);
 
     struct Node *cur = head;
     while (cur != NULL) {
-        printf("\nID: %d", cur->data.id);
-        printf("\nName: %s", cur->data.name);
-        printf("\nAge: %d", cur->data.age);
-        printf("\nSport: %s", cur->data.sport);
-        printf("\nFee: %.2f\n", cur->data.fee);
+        printf("| %-4d | %-18s | %-3d | %-18s | %-10.2f |\n",
+               cur->data.id,
+               cur->data.name,
+               cur->data.age,
+               cur->data.sport,
+               cur->data.fee);
         cur = cur->next;
     }
+
+    setColor(14);
+    printf("-----------------------------------------------------------------------------\n");
+    setColor(7);
 }
 
-//Search Member by ID
-
+// ---------- SEARCH ----------
 void search(struct Node *head) {
     int id;
     printf("Enter Member ID to search: ");
@@ -143,16 +167,20 @@ void search(struct Node *head) {
     struct Node *cur = head;
     while (cur != NULL) {
         if (cur->data.id == id) {
-            printf("Member Found: %s (%s)\n", cur->data.name, cur->data.sport);
+            setColor(10);
+            printf(" Member Found: %s (%s)\n", cur->data.name, cur->data.sport);
+            setColor(7);
             return;
         }
         cur = cur->next;
     }
-    printf("Member not found.\n");
+
+    setColor(12);
+    printf(" Member not found.\n");
+    setColor(7);
 }
 
-//Delete Member
-
+// ---------- DELETE ----------
 void deleteMember(struct Node **head) {
     int id;
     printf("Enter Member ID to delete: ");
@@ -166,7 +194,9 @@ void deleteMember(struct Node **head) {
     }
 
     if (cur == NULL) {
-        printf("Member not found.\n");
+        setColor(12);
+        printf(" Member not found.\n");
+        setColor(7);
         return;
     }
 
@@ -176,11 +206,13 @@ void deleteMember(struct Node **head) {
         prev->next = cur->next;
 
     free(cur);
-    printf("Member deleted successfully.\n");
+
+    setColor(10);
+    printf(" Member deleted successfully.\n");
+    setColor(7);
 }
 
-//Special Function – Update Membership Fee
-
+// ---------- UPDATE FEE ----------
 void updateFee(struct Node *head) {
     int id;
     float newFee;
@@ -194,29 +226,39 @@ void updateFee(struct Node *head) {
     while (cur != NULL) {
         if (cur->data.id == id) {
             cur->data.fee = newFee;
-            printf("Fee updated successfully.\n");
+            setColor(10);
+            printf(" Fee updated successfully.\n");
+            setColor(7);
             return;
         }
         cur = cur->next;
     }
-    printf("Member not found.\n");
+
+    setColor(12);
+    printf(" Member not found.\n");
+    setColor(7);
 }
 
-//Main Menu
-
+// ---------- MAIN ----------
 int main() {
+    system("color 0B"); // Black background, Aqua text
+
     struct Node *head = NULL;
     int choice;
 
     do {
-        printf("\n--- Sports Club Member Management ---\n");
-        printf("1. Insert Member at Front\n");
-        printf("2. Insert Member at Rear\n");
-        printf("3. Display Members\n");
-        printf("4. Search Member\n");
-        printf("5. Delete Member\n");
-        printf("6. Update Membership Fee\n");
-        printf("0. Exit\n");
+        setColor(11);
+        printf("\n\n--- SPORTS CLUB MEMBER MANAGEMENT ---\n\n");
+        setColor(7);
+
+        printf("         1. Insert Member at Beginning\n");
+        printf("         2. Insert Member at End\n");
+        printf("         3. Display Members\n");
+        printf("         4. Search Member\n");
+        printf("         5. Delete Member\n");
+        printf("         6. Update Membership Fee\n");
+        printf("         0. Exit\n\n");
+
         printf("Enter choice: ");
         scanf("%d", &choice);
 
@@ -227,8 +269,15 @@ int main() {
             case 4: search(head); break;
             case 5: deleteMember(&head); break;
             case 6: updateFee(head); break;
-            case 0: printf("Exiting...\n"); break;
-            default: printf("Invalid choice!\n");
+            case 0:
+                setColor(14);
+                printf("Exiting program...\n");
+                setColor(7);
+                break;
+            default:
+                setColor(12);
+                printf("Invalid choice!\n");
+                setColor(7);
         }
     } while (choice != 0);
 
